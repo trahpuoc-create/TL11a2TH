@@ -1,0 +1,1775 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kho Tài Liệu Lớp 11A2</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .card-hover {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.12);
+    }
+    .modal-backdrop {
+      backdrop-filter: blur(4px);
+    }
+    .filter-dropdown-panel {
+      animation: fadeDrop 0.12s ease-out;
+    }
+    @keyframes fadeDrop {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .docx-preview h1 { font-size: 1.35rem; font-weight: 700; margin: 0.75rem 0 0.4rem; color: #0f172a; }
+    .docx-preview h2 { font-size: 1.15rem; font-weight: 700; margin: 0.7rem 0 0.35rem; color: #1e293b; }
+    .docx-preview h3 { font-size: 1rem; font-weight: 600; margin: 0.6rem 0 0.3rem; color: #334155; }
+    .docx-preview p { margin: 0.4rem 0; line-height: 1.65; }
+    .docx-preview ul, .docx-preview ol { margin: 0.4rem 0 0.4rem 1.4rem; }
+    .docx-preview ul { list-style-type: disc; }
+    .docx-preview ol { list-style-type: decimal; }
+    .docx-preview table, .sheet-preview table { border-collapse: collapse; width: 100%; font-size: 0.8125rem; }
+    .docx-preview td, .docx-preview th, .sheet-preview td, .sheet-preview th {
+      border: 1px solid #e2e8f0; padding: 0.45rem 0.6rem; text-align: left; vertical-align: top;
+    }
+    .sheet-preview th, .docx-preview tr:first-child td { background: #f8fafc; font-weight: 600; color: #1e293b; }
+    .sheet-preview tr:nth-child(even) td { background: #fcfdff; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen antialiased">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="folder-kanban" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 id="app-title" class="text-base sm:text-lg font-bold text-slate-900 truncate">Kho Tài Liệu Lớp 11A2</h1>
+          <p id="app-subtitle" class="text-xs text-slate-500 hidden sm:block truncate">Lưu trữ tài liệu chung, đề cương, ma trận và bảng điểm</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-backup" type="button" title="Sao lưu & Khôi phục"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-sm font-medium transition">
+          <i data-lucide="database-backup" class="w-4 h-4"></i>
+          <span class="hidden md:inline">Sao lưu</span>
+        </button>
+        <button id="btn-settings" type="button" title="Tùy chỉnh danh mục"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-sm font-medium transition">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          <span class="hidden md:inline">Tùy chỉnh</span>
+        </button>
+        <button id="btn-add" type="button" title="Nhập hoặc chỉnh sửa dữ liệu" aria-label="Nhập hoặc chỉnh sửa dữ liệu"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+          <i data-lucide="plus" class="w-5 h-5"></i>
+          <span class="hidden sm:inline">Nhập dữ liệu</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+
+    <!-- Step 1: Prominent Search Bar (First thing on entry) -->
+    <section aria-label="Tìm kiếm tài liệu" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <label for="search-input" class="text-sm font-semibold text-slate-800 flex items-center gap-2">
+          <i data-lucide="search" class="w-4 h-4 text-indigo-600"></i>
+          Tìm kiếm trong kho tài liệu
+        </label>
+        <span class="text-xs text-slate-400 hidden sm:inline">Nhấn <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-600 font-mono">/</kbd> để tìm nhanh</span>
+      </div>
+      <div class="relative">
+        <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+        <input
+          id="search-input"
+          type="text"
+          autocomplete="off"
+          placeholder="Nhập tên tài liệu, đề cương, ma trận, bảng điểm, môn học hoặc từ khóa..."
+          class="w-full pl-11 pr-10 py-3 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-sm sm:text-base transition"
+        />
+        <button id="btn-clear-search" type="button" aria-label="Xóa từ khóa tìm kiếm"
+          class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- Step 2: 3 Click-to-Expand Filter Groups -->
+    <section aria-label="Bộ lọc tài liệu" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3.5">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <h2 class="text-sm font-semibold text-slate-800 flex items-center gap-2">
+          <i data-lucide="filter" class="w-4 h-4 text-indigo-600"></i>
+          Phân loại theo 3 nhóm
+        </h2>
+        <button id="btn-reset-filters" type="button"
+          class="text-xs font-medium text-indigo-600 hover:text-indigo-800 hidden items-center gap-1 transition">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          Đặt lại bộ lọc
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <!-- Group 1: Loại tài liệu -->
+        <div class="relative filter-dropdown-wrapper" data-dropdown="type">
+          <button id="dropdown-btn-type" type="button" aria-expanded="false"
+            class="w-full flex items-center justify-between gap-2 px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white hover:border-indigo-300 text-left transition">
+            <div class="min-w-0">
+              <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">1. Loại tài liệu</div>
+              <div id="dropdown-label-type" class="text-sm font-semibold text-slate-900 truncate mt-0.5">Tất cả</div>
+            </div>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-150" id="dropdown-chevron-type"></i>
+          </button>
+          <div id="dropdown-panel-type" class="filter-dropdown-panel hidden absolute left-0 right-0 mt-1.5 z-20 bg-white rounded-xl border border-slate-200 shadow-lg p-2 max-h-72 overflow-y-auto space-y-1"></div>
+        </div>
+
+        <!-- Group 2: Giai đoạn -->
+        <div class="relative filter-dropdown-wrapper" data-dropdown="period">
+          <button id="dropdown-btn-period" type="button" aria-expanded="false"
+            class="w-full flex items-center justify-between gap-2 px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white hover:border-indigo-300 text-left transition">
+            <div class="min-w-0">
+              <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">2. Giai đoạn</div>
+              <div id="dropdown-label-period" class="text-sm font-semibold text-slate-900 truncate mt-0.5">Tất cả</div>
+            </div>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-150" id="dropdown-chevron-period"></i>
+          </button>
+          <div id="dropdown-panel-period" class="filter-dropdown-panel hidden absolute left-0 right-0 mt-1.5 z-20 bg-white rounded-xl border border-slate-200 shadow-lg p-2 max-h-72 overflow-y-auto space-y-1"></div>
+        </div>
+
+        <!-- Group 3: Môn học -->
+        <div class="relative filter-dropdown-wrapper" data-dropdown="subject">
+          <button id="dropdown-btn-subject" type="button" aria-expanded="false"
+            class="w-full flex items-center justify-between gap-2 px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white hover:border-indigo-300 text-left transition">
+            <div class="min-w-0">
+              <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">3. Môn học</div>
+              <div id="dropdown-label-subject" class="text-sm font-semibold text-slate-900 truncate mt-0.5">Tất cả</div>
+            </div>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-150" id="dropdown-chevron-subject"></i>
+          </button>
+          <div id="dropdown-panel-subject" class="filter-dropdown-panel hidden absolute left-0 right-0 mt-1.5 z-20 bg-white rounded-xl border border-slate-200 shadow-lg p-2 max-h-72 overflow-y-auto space-y-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Toolbar -->
+    <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span id="results-count" class="text-sm font-semibold text-slate-800">0 tài liệu</span>
+        <span id="active-filter-summary" class="text-xs text-slate-500"></span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <label for="sort-select" class="sr-only">Sắp xếp</label>
+        <select id="sort-select"
+          class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 focus:outline-none focus:border-indigo-500">
+          <option value="newest">Mới nhất</option>
+          <option value="oldest">Cũ nhất</option>
+          <option value="title">Tên A → Z</option>
+          <option value="subject">Theo môn học</option>
+        </select>
+
+        <div class="inline-flex rounded-xl border border-slate-200 bg-white p-0.5">
+          <button id="btn-view-grid" type="button" title="Dạng lưới" aria-label="Xem dạng lưới"
+            class="p-2 rounded-lg text-slate-600 transition">
+            <i data-lucide="layout-grid" class="w-4 h-4"></i>
+          </button>
+          <button id="btn-view-list" type="button" title="Dạng danh sách" aria-label="Xem dạng danh sách"
+            class="p-2 rounded-lg text-slate-600 transition">
+            <i data-lucide="list" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sample Notice Banner (only visible if sample items exist) -->
+    <div id="sample-banner" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-4 py-2.5 flex items-center justify-between gap-3 flex-wrap">
+      <p class="text-xs sm:text-sm text-amber-900 flex items-center gap-2">
+        <i data-lucide="info" class="w-4 h-4 shrink-0 text-amber-600"></i>
+        <span>Kho đang có một số <strong>mục mẫu</strong> để dùng thử. Bấm vào mục để <strong>xem thông tin</strong>; bấm nút <strong>+ (Nhập dữ liệu)</strong> ở góc phải khi cần thêm, sửa hoặc xóa.</span>
+      </p>
+      <button id="btn-clear-samples" type="button"
+        class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 transition shrink-0">
+        Xóa mục mẫu
+      </button>
+    </div>
+
+    <!-- Documents Container (Read-only cards/rows) -->
+    <section id="docs-container" aria-label="Danh sách tài liệu"></section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="max-w-6xl mx-auto px-4 sm:px-6 py-8 text-center text-xs text-slate-400">
+    Bấm vào bất kỳ tài liệu nào để xem thông tin chi tiết. Để thêm mới, sửa hoặc xóa dữ liệu, bấm nút <strong class="text-slate-600">+ Nhập dữ liệu</strong> ở thanh trên cùng.
+  </footer>
+
+  <!-- Modal: Data Entry & Edit Hub (ONLY opened via the + button) -->
+  <div id="doc-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 modal-backdrop">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+        <h3 id="doc-modal-title" class="text-base font-bold text-slate-900">Nhập & Quản lý dữ liệu</h3>
+        <button type="button" data-close-modal="doc-modal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Mode Switch Tabs inside + modal -->
+      <div class="px-5 pt-3 bg-slate-50/70 border-b border-slate-100 flex gap-2">
+        <button id="tab-mode-form" type="button"
+          class="px-4 py-2 rounded-t-xl text-sm font-semibold border border-b-0 transition">
+          <span id="tab-mode-form-label">+ Nhập mới</span>
+        </button>
+        <button id="tab-mode-manage" type="button"
+          class="px-4 py-2 rounded-t-xl text-sm font-semibold border border-b-0 transition">
+          Sửa / Xóa mục đã có
+        </button>
+      </div>
+
+      <!-- Panel 1: Add / Edit Form -->
+      <form id="doc-form" class="p-5 overflow-y-auto space-y-4 flex-1">
+        <input type="hidden" id="doc-id" />
+
+        <div id="editing-banner" class="hidden rounded-xl bg-indigo-50 border border-indigo-200 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs text-indigo-800">
+          <span>Đang chỉnh sửa: <strong id="editing-banner-title"></strong></span>
+          <button id="btn-cancel-edit" type="button" class="font-semibold text-indigo-700 hover:underline shrink-0">Hủy sửa & nhập mới</button>
+        </div>
+
+        <div>
+          <label for="doc-title" class="block text-sm font-medium text-slate-700 mb-1">Tiêu đề tài liệu <span class="text-rose-500">*</span></label>
+          <input id="doc-title" type="text" required placeholder="VD: Bảng điểm Toán 11A2 - Giữa kỳ 1"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-sm" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="doc-type" class="block text-sm font-medium text-slate-700 mb-1">Loại tài liệu <span class="text-rose-500">*</span></label>
+            <select id="doc-type" required
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-sm"></select>
+          </div>
+          <div>
+            <label for="doc-period" class="block text-sm font-medium text-slate-700 mb-1">Giai đoạn <span class="text-rose-500">*</span></label>
+            <select id="doc-period" required
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-sm"></select>
+          </div>
+          <div>
+            <label for="doc-subject" class="block text-sm font-medium text-slate-700 mb-1">Môn học <span class="text-rose-500">*</span></label>
+            <select id="doc-subject" required
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-sm"></select>
+          </div>
+        </div>
+
+        <!-- Source Type Tabs -->
+        <div class="space-y-2.5 pt-1">
+          <span class="block text-sm font-medium text-slate-700">Nguồn lưu trữ</span>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-source-mode="file" class="source-mode-btn px-3 py-2 rounded-xl border text-xs sm:text-sm font-medium transition">
+              Tải file lên
+            </button>
+            <button type="button" data-source-mode="link" class="source-mode-btn px-3 py-2 rounded-xl border text-xs sm:text-sm font-medium transition">
+              Đường dẫn
+            </button>
+            <button type="button" data-source-mode="note" class="source-mode-btn px-3 py-2 rounded-xl border text-xs sm:text-sm font-medium transition">
+              Ghi chú trực tiếp
+            </button>
+          </div>
+
+          <div id="source-file-panel" class="space-y-1.5">
+            <input id="doc-file-input" type="file"
+              class="block w-full text-sm text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 border border-dashed border-slate-300 rounded-xl p-2 bg-slate-50" />
+            <p id="current-file-info" class="text-xs text-slate-500 hidden"></p>
+            <p class="text-[11px] text-slate-400">Xem trực tiếp không cần tải với PDF, Word (.docx), Excel (.xlsx/.csv), ảnh, TXT/MD, âm thanh/video (≤ 2MB) và link Google Drive/Docs/Sheets/Slides.</p>
+          </div>
+
+          <div id="source-link-panel" class="hidden space-y-1.5">
+            <input id="doc-url" type="url" placeholder="https://drive.google.com/..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-sm" />
+            <p class="text-[11px] text-slate-400">Dán link Google Drive, Docs, Sheets, PDF trực tuyến hoặc trang tài liệu.</p>
+          </div>
+
+          <div id="source-note-panel" class="hidden space-y-1.5">
+            <textarea id="doc-content" rows="4" placeholder="Nhập nội dung tài liệu, đề cương, ma trận hoặc bảng điểm..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-sm"></textarea>
+          </div>
+        </div>
+
+        <div>
+          <label for="doc-desc" class="block text-sm font-medium text-slate-700 mb-1">Mô tả / Ghi chú ngắn</label>
+          <textarea id="doc-desc" rows="2" placeholder="VD: Bám sát chương 1 và chương 2, có kèm đáp án chi tiết..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-sm"></textarea>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
+          <button type="button" data-close-modal="doc-modal"
+            class="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-sm font-medium">
+            Đóng
+          </button>
+          <button id="doc-submit-btn" type="submit"
+            class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm">
+            Lưu tài liệu
+          </button>
+        </div>
+      </form>
+
+      <!-- Panel 2: Manage / Edit / Delete Existing Documents -->
+      <div id="doc-manage-panel" class="hidden p-5 overflow-y-auto space-y-3 flex-1">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="manage-search-input" type="text" placeholder="Tìm mục cần sửa hoặc xóa..."
+            class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-indigo-500" />
+        </div>
+        <div id="manage-list" class="divide-y divide-slate-100 border border-slate-200 rounded-xl bg-white overflow-hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Preview Document (Strictly Read-Only — NO Edit/Delete buttons) -->
+  <div id="preview-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-900/50 modal-backdrop">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <div id="preview-badges" class="flex flex-wrap gap-1.5 mb-1.5"></div>
+          <h3 id="preview-title" class="text-base sm:text-lg font-bold text-slate-900 break-words"></h3>
+          <p id="preview-meta" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button type="button" data-close-modal="preview-modal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 shrink-0">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="preview-body" class="p-5 overflow-y-auto space-y-4 flex-1 text-sm text-slate-700"></div>
+
+      <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50 flex items-center justify-between gap-2 flex-wrap">
+        <button type="button" data-close-modal="preview-modal"
+          class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-medium">
+          Đóng
+        </button>
+        <div id="preview-primary-action"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Confirm Delete -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-[55] flex items-center justify-center p-4 bg-slate-900/50 modal-backdrop">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-sm p-5 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 id="confirm-title" class="text-base font-bold text-slate-900">Xác nhận xóa</h3>
+          <p id="confirm-message" class="text-sm text-slate-600 mt-1"></p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" data-close-modal="confirm-modal"
+          class="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-sm font-medium">
+          Hủy
+        </button>
+        <button id="confirm-ok-btn" type="button"
+          class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">
+          Xóa
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Customize Categories & Class Info -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 modal-backdrop">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-indigo-600"></i>
+          Tùy chỉnh & Cải tiến danh mục
+        </h3>
+        <button type="button" data-close-modal="settings-modal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5">
+        <div class="space-y-2">
+          <label for="setting-title" class="block text-sm font-semibold text-slate-800">Tên kho tài liệu</label>
+          <input id="setting-title" type="text"
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm" />
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-sm font-semibold text-slate-800">1. Loại tài liệu</div>
+          <div id="setting-types-list" class="flex flex-wrap gap-1.5"></div>
+          <div class="flex gap-2">
+            <input id="add-type-input" type="text" placeholder="Thêm loại mới (VD: Đề thi thử)"
+              class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-indigo-500" />
+            <button id="btn-add-type" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 text-white text-sm font-medium hover:bg-slate-900">Thêm</button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-sm font-semibold text-slate-800">2. Giai đoạn</div>
+          <div id="setting-periods-list" class="flex flex-wrap gap-1.5"></div>
+          <div class="flex gap-2">
+            <input id="add-period-input" type="text" placeholder="Thêm giai đoạn mới (VD: Ôn thi HSG)"
+              class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-indigo-500" />
+            <button id="btn-add-period" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 text-white text-sm font-medium hover:bg-slate-900">Thêm</button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-sm font-semibold text-slate-800">3. Danh sách môn học</div>
+          <div id="setting-subjects-list" class="flex flex-wrap gap-1.5"></div>
+          <div class="flex gap-2">
+            <input id="add-subject-input" type="text" placeholder="Thêm môn mới (VD: Địa, KTPL...)"
+              class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-indigo-500" />
+            <button id="btn-add-subject" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 text-white text-sm font-medium hover:bg-slate-900">Thêm</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50 flex items-center justify-between gap-2">
+        <button id="btn-restore-defaults" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-800">
+          Khôi phục mặc định 11A2
+        </button>
+        <button id="btn-save-settings" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">
+          Xong
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Backup & Restore -->
+  <div id="backup-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 modal-backdrop">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="database-backup" class="w-4 h-4 text-indigo-600"></i>
+          Sao lưu & Khôi phục dữ liệu
+        </h3>
+        <button type="button" data-close-modal="backup-modal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 text-sm text-slate-600">
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
+          <div class="font-semibold text-slate-800">Xuất bản sao lưu (.json)</div>
+          <p class="text-xs">Tải toàn bộ danh mục và tài liệu hiện có về máy để dự phòng hoặc gửi cho bạn cùng lớp nhập vào.</p>
+          <button id="btn-export-json" type="button"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">
+            <i data-lucide="download" class="w-4 h-4"></i> Tải file sao lưu
+          </button>
+        </div>
+
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
+          <div class="font-semibold text-slate-800">Nhập dữ liệu từ file sao lưu</div>
+          <p class="text-xs">Chọn file <code>.json</code> đã xuất trước đó để khôi phục hoặc gộp thêm tài liệu mới.</p>
+          <input id="import-json-input" type="file" accept=".json,application/json"
+            class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-200 file:text-slate-800 hover:file:bg-slate-300" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    const STORAGE_KEY = 'kho_tai_lieu_11a2_v1';
+    const MAX_EMBED_SIZE = 2 * 1024 * 1024; // 2MB safe limit for browser storage
+
+    const DEFAULT_CONFIG = {
+      title: 'Kho Tài Liệu Lớp 11A2',
+      types: ['Tài liệu chung', 'Đề cương', 'Ma trận', 'Bảng điểm'],
+      periods: ['Giữa kỳ 1', 'Cuối kỳ 1', 'Giữa kỳ 2', 'Cuối kỳ 2', 'Cả năm'],
+      subjects: ['Toán', 'Lý', 'Hóa', 'Văn', 'Anh', 'Tin', 'Sinh', 'Sử', 'Quốc phòng', 'Giáo dục địa phương']
+    };
+
+    const SAMPLE_DOCS = [
+      {
+        id: 'sample-1',
+        title: 'Đề cương ôn tập Toán 11 - Giữa kỳ 1',
+        type: 'Đề cương',
+        period: 'Giữa kỳ 1',
+        subject: 'Toán',
+        sourceMode: 'note',
+        content: '1. Hàm số lượng giác và phương trình lượng giác cơ bản.\n2. Dãy số, cấp số cộng và cấp số nhân.\n3. Các số đặc trưng đo xu thế trung tâm của mẫu số liệu ghép nhóm.\n4. Đường thẳng và mặt phẳng trong không gian.',
+        description: 'Tổng hợp lý thuyết trọng tâm và dạng bài tự luận - trắc nghiệm mẫu.',
+        fileName: '',
+        fileType: '',
+        fileData: '',
+        url: '',
+        isSample: true,
+        updatedAt: '2026-10-12T08:00:00.000Z'
+      },
+      {
+        id: 'sample-2',
+        title: 'Ma trận đặc tả đề kiểm tra Vật Lý - Cuối kỳ 1',
+        type: 'Ma trận',
+        period: 'Cuối kỳ 1',
+        subject: 'Lý',
+        sourceMode: 'note',
+        content: '• Nhận biết: 40% (16 câu trắc nghiệm)\n• Thông hiểu: 30% (12 câu trắc nghiệm)\n• Vận dụng: 20% (2 câu tự luận)\n• Vận dụng cao: 10% (1 câu tự luận)\nNội dung: Dao động điều hòa, sóng cơ và sóng điện từ.',
+        description: 'Cấu trúc đề kiểm tra chuẩn theo từng mức độ nhận thức.',
+        fileName: '',
+        fileType: '',
+        fileData: '',
+        url: '',
+        isSample: true,
+        updatedAt: '2026-11-28T10:15:00.000Z'
+      },
+      {
+        id: 'sample-3',
+        title: 'Tài liệu chung ôn tập Ngữ Văn 11 - Cả năm',
+        type: 'Tài liệu chung',
+        period: 'Cả năm',
+        subject: 'Văn',
+        sourceMode: 'note',
+        content: 'Phần 1: Đọc hiểu văn bản truyện, thơ và văn nghị luận.\nPhần 2: Nghị luận xã hội (đoạn văn khoảng 200 chữ).\nPhần 3: Nghị luận văn học (phân tích nhân vật, giá trị nội dung - nghệ thuật).',
+        description: 'Dàn ý mẫu các dạng bài đọc hiểu và viết bài nghị luận.',
+        fileName: '',
+        fileType: '',
+        fileData: '',
+        url: '',
+        isSample: true,
+        updatedAt: '2026-12-05T14:30:00.000Z'
+      },
+      {
+        id: 'sample-4',
+        title: 'Bảng điểm tổng kết lớp 11A2 - Giữa kỳ 1',
+        type: 'Bảng điểm',
+        period: 'Giữa kỳ 1',
+        subject: 'Toán',
+        sourceMode: 'note',
+        content: 'Ghi chú mẫu: Đính kèm file Excel (.xlsx) hoặc dán link Google Sheets bảng điểm lớp 11A2 tại mục Nhập dữ liệu (+).',
+        description: 'Mẫu lưu trữ bảng điểm theo từng giai đoạn và môn học.',
+        fileName: '',
+        fileType: '',
+        fileData: '',
+        url: '',
+        isSample: true,
+        updatedAt: '2026-12-10T11:00:00.000Z'
+      },
+      {
+        id: 'sample-5',
+        title: 'Đề cương Lịch Sử 11 - Cuối kỳ 1',
+        type: 'Đề cương',
+        period: 'Cuối kỳ 1',
+        subject: 'Sử',
+        sourceMode: 'note',
+        content: '1. Cách mạng tư sản và sự phát triển của chủ nghĩa tư bản.\n2. Chủ nghĩa xã hội từ năm 1917 đến nay.\n3. Quá trình giành độc lập dân tộc của các quốc gia Đông Nam Á.',
+        description: 'Tóm tắt mốc thời gian và sự kiện trọng tâm môn Lịch sử.',
+        fileName: '',
+        fileType: '',
+        fileData: '',
+        url: '',
+        isSample: true,
+        updatedAt: '2026-12-20T09:00:00.000Z'
+      },
+      {
+        id: 'sample-6',
+        title: 'Tài liệu chung Giáo dục địa phương - Cả năm',
+        type: 'Tài liệu chung',
+        period: 'Cả năm',
+        subject: 'Giáo dục địa phương',
+        sourceMode: 'note',
+        content: 'Tổng hợp đề tài thuyết trình, câu hỏi ôn tập theo chủ đề địa phương và lưu ý chuẩn bị hồ sơ học tập cả năm.',
+        description: 'Gợi ý đề tài thực hành và câu hỏi ngắn ôn tập.',
+        fileName: '',
+        fileType: '',
+        fileData: '',
+        url: '',
+        isSample: true,
+        updatedAt: '2026-12-26T16:45:00.000Z'
+      }
+    ];
+
+    const state = {
+      config: structuredClone(DEFAULT_CONFIG),
+      docs: [],
+      filters: {
+        search: '',
+        type: 'Tất cả',
+        period: 'Tất cả',
+        subject: 'Tất cả'
+      },
+      openDropdown: null, // 'type' | 'period' | 'subject' | null
+      sort: 'newest',
+      viewMode: 'grid',
+      modalTab: 'form', // 'form' | 'manage'
+      editingSourceMode: 'file',
+      pendingFile: null,
+      confirmCallback: null
+    };
+
+    function migrateConfigAndDocs(config, docs) {
+      let types = Array.isArray(config.types) && config.types.length ? [...config.types] : [...DEFAULT_CONFIG.types];
+      types = types.map(t => (t === 'Tài liệu' ? 'Tài liệu chung' : t));
+      if (!types.includes('Tài liệu chung')) types.unshift('Tài liệu chung');
+      if (!types.includes('Bảng điểm')) types.push('Bảng điểm');
+
+      const periods = Array.isArray(config.periods) && config.periods.length ? [...config.periods] : [...DEFAULT_CONFIG.periods];
+
+      let subjects = Array.isArray(config.subjects) && config.subjects.length ? [...config.subjects] : [...DEFAULT_CONFIG.subjects];
+      subjects = subjects.map(s => (s === 'Sinh học' ? 'Sinh' : s));
+      if (!subjects.includes('Sử')) {
+        const sinhIdx = subjects.indexOf('Sinh');
+        if (sinhIdx !== -1) subjects.splice(sinhIdx + 1, 0, 'Sử');
+        else subjects.push('Sử');
+      }
+
+      const migratedDocs = docs.map(d => ({
+        ...d,
+        type: d.type === 'Tài liệu' ? 'Tài liệu chung' : d.type,
+        subject: d.subject === 'Sinh học' ? 'Sinh' : d.subject
+      }));
+
+      return {
+        config: {
+          title: config.title || DEFAULT_CONFIG.title,
+          types,
+          periods,
+          subjects
+        },
+        docs: migratedDocs
+      };
+    }
+
+    function safeLoadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.config && Array.isArray(parsed.docs)) {
+            const migrated = migrateConfigAndDocs(parsed.config, parsed.docs);
+            state.config = migrated.config;
+            state.docs = migrated.docs;
+            return;
+          }
+        }
+      } catch (err) {
+        // Fallback to in-memory defaults
+      }
+      state.docs = structuredClone(SAMPLE_DOCS);
+    }
+
+    function safeSaveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          config: state.config,
+          docs: state.docs
+        }));
+      } catch (err) {
+        showToast('Bộ nhớ trình duyệt đã đầy hoặc bị giới hạn. Hãy tải file Sao lưu (.json) để giữ dữ liệu.', 'error');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function normalizeText(str) {
+      return String(str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd');
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '';
+      try {
+        return new Date(iso).toLocaleDateString('vi-VN', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric'
+        });
+      } catch {
+        return '';
+      }
+    }
+
+    function getTypeBadgeClass(type) {
+      if (type === 'Đề cương') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      if (type === 'Ma trận') return 'bg-amber-50 text-amber-800 border-amber-200';
+      if (type === 'Bảng điểm') return 'bg-violet-50 text-violet-700 border-violet-200';
+      if (type === 'Tài liệu chung' || type === 'Tài liệu') return 'bg-sky-50 text-sky-700 border-sky-200';
+      return 'bg-indigo-50 text-indigo-700 border-indigo-200';
+    }
+
+    function getTypeIcon(type) {
+      if (type === 'Đề cương') return 'book-open-check';
+      if (type === 'Ma trận') return 'grid-3x3';
+      if (type === 'Bảng điểm') return 'table-2';
+      if (type === 'Tài liệu chung' || type === 'Tài liệu') return 'file-text';
+      return 'folder';
+    }
+
+    function showToast(message, tone = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const styles = tone === 'error'
+        ? 'bg-rose-600 text-white'
+        : tone === 'info'
+          ? 'bg-slate-800 text-white'
+          : 'bg-emerald-600 text-white';
+      el.className = `${styles} px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium max-w-sm transition-opacity duration-200 pointer-events-auto`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 220);
+      }, 3200);
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+      refreshIcons();
+    }
+
+    let activePreviewBlobUrl = null;
+    function revokePreviewBlobUrl() {
+      if (activePreviewBlobUrl) {
+        try { URL.revokeObjectURL(activePreviewBlobUrl); } catch {}
+        activePreviewBlobUrl = null;
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+      if (id === 'preview-modal') {
+        revokePreviewBlobUrl();
+      }
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function setOpenDropdown(name) {
+      state.openDropdown = state.openDropdown === name ? null : name;
+      renderDropdownStates();
+    }
+
+    function closeAllDropdowns() {
+      if (state.openDropdown !== null) {
+        state.openDropdown = null;
+        renderDropdownStates();
+      }
+    }
+
+    function renderDropdownStates() {
+      ['type', 'period', 'subject'].forEach(key => {
+        const isOpen = state.openDropdown === key;
+        const panel = document.getElementById(`dropdown-panel-${key}`);
+        const btn = document.getElementById(`dropdown-btn-${key}`);
+        const chev = document.getElementById(`dropdown-chevron-${key}`);
+
+        panel.classList.toggle('hidden', !isOpen);
+        btn.setAttribute('aria-expanded', String(isOpen));
+        btn.classList.toggle('border-indigo-500', isOpen);
+        btn.classList.toggle('ring-2', isOpen);
+        btn.classList.toggle('ring-indigo-500/15', isOpen);
+        btn.classList.toggle('bg-white', isOpen || state.filters[key] !== 'Tất cả');
+        btn.classList.toggle('bg-slate-50', !isOpen && state.filters[key] === 'Tất cả');
+        chev.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+      });
+    }
+
+    function renderDropdownGroup(key, items) {
+      const labelEl = document.getElementById(`dropdown-label-${key}`);
+      const panelEl = document.getElementById(`dropdown-panel-${key}`);
+      const activeVal = state.filters[key];
+      labelEl.textContent = activeVal;
+      labelEl.className = `text-sm font-semibold truncate mt-0.5 ${activeVal !== 'Tất cả' ? 'text-indigo-700' : 'text-slate-900'}`;
+
+      const options = ['Tất cả', ...items];
+      panelEl.innerHTML = options.map(opt => {
+        const selected = activeVal === opt;
+        return `
+          <button type="button" data-dd-key="${key}" data-dd-val="${escapeHtml(opt)}"
+            class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-sm text-left transition ${
+              selected
+                ? 'bg-indigo-50 text-indigo-700 font-semibold'
+                : 'text-slate-700 hover:bg-slate-100'
+            }">
+            <span class="truncate">${escapeHtml(opt)}</span>
+            ${selected ? '<i data-lucide="check" class="w-4 h-4 text-indigo-600 shrink-0"></i>' : ''}
+          </button>
+        `;
+      }).join('');
+
+      panelEl.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          const k = btn.getAttribute('data-dd-key');
+          const v = btn.getAttribute('data-dd-val');
+          state.filters[k] = v;
+          state.openDropdown = null;
+          renderAll();
+        });
+      });
+    }
+
+    function getFilteredDocs() {
+      const q = normalizeText(state.filters.search.trim());
+      const filtered = state.docs.filter(doc => {
+        if (state.filters.type !== 'Tất cả' && doc.type !== state.filters.type) return false;
+        if (state.filters.period !== 'Tất cả' && doc.period !== state.filters.period) return false;
+        if (state.filters.subject !== 'Tất cả' && doc.subject !== state.filters.subject) return false;
+        if (q) {
+          const haystack = normalizeText([
+            doc.title,
+            doc.type,
+            doc.period,
+            doc.subject,
+            doc.description,
+            doc.content,
+            doc.fileName,
+            doc.url
+          ].join(' '));
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (state.sort === 'oldest') {
+          return new Date(a.updatedAt) - new Date(b.updatedAt);
+        }
+        if (state.sort === 'title') {
+          return a.title.localeCompare(b.title, 'vi');
+        }
+        if (state.sort === 'subject') {
+          const s = a.subject.localeCompare(b.subject, 'vi');
+          return s !== 0 ? s : a.title.localeCompare(b.title, 'vi');
+        }
+        return new Date(b.updatedAt) - new Date(a.updatedAt);
+      });
+
+      return filtered;
+    }
+
+    function renderAll() {
+      document.getElementById('app-title').textContent = state.config.title;
+      document.title = state.config.title;
+
+      // Render 3 collapsible filter groups (period is ALWAYS available, even when "Tài liệu chung" is chosen)
+      renderDropdownGroup('type', state.config.types);
+      renderDropdownGroup('period', state.config.periods);
+      renderDropdownGroup('subject', state.config.subjects);
+      renderDropdownStates();
+
+      // Reset filter button visibility
+      const hasActiveFilter = state.filters.search.trim() !== '' ||
+        state.filters.type !== 'Tất cả' ||
+        state.filters.period !== 'Tất cả' ||
+        state.filters.subject !== 'Tất cả';
+      const resetBtn = document.getElementById('btn-reset-filters');
+      resetBtn.classList.toggle('hidden', !hasActiveFilter);
+      resetBtn.classList.toggle('inline-flex', hasActiveFilter);
+
+      // Clear search button
+      document.getElementById('btn-clear-search').classList.toggle('hidden', !state.filters.search.length);
+
+      // View mode toggle state
+      const gridBtn = document.getElementById('btn-view-grid');
+      const listBtn = document.getElementById('btn-view-list');
+      gridBtn.className = `p-2 rounded-lg transition ${state.viewMode === 'grid' ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-100'}`;
+      listBtn.className = `p-2 rounded-lg transition ${state.viewMode === 'list' ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:bg-slate-100'}`;
+
+      // Sample banner
+      const hasSamples = state.docs.some(d => d.isSample);
+      document.getElementById('sample-banner').classList.toggle('hidden', !hasSamples);
+
+      // Filter & render docs
+      const docs = getFilteredDocs();
+      document.getElementById('results-count').textContent = `${docs.length} / ${state.docs.length} tài liệu`;
+
+      const summaryParts = [];
+      if (state.filters.type !== 'Tất cả') summaryParts.push(state.filters.type);
+      if (state.filters.period !== 'Tất cả') summaryParts.push(state.filters.period);
+      if (state.filters.subject !== 'Tất cả') summaryParts.push(state.filters.subject);
+      document.getElementById('active-filter-summary').textContent = summaryParts.length ? `• Đang lọc: ${summaryParts.join(' · ')}` : '';
+
+      renderDocs(docs);
+      refreshIcons();
+    }
+
+    function renderSourceTag(doc) {
+      if (doc.sourceMode === 'file' && doc.fileName) {
+        return `<span class="inline-flex items-center gap-1 text-[11px] text-slate-500"><i data-lucide="paperclip" class="w-3 h-3"></i>${escapeHtml(doc.fileName)}</span>`;
+      }
+      if (doc.sourceMode === 'link' && doc.url) {
+        return `<span class="inline-flex items-center gap-1 text-[11px] text-indigo-600"><i data-lucide="external-link" class="w-3 h-3"></i>Liên kết ngoài</span>`;
+      }
+      return `<span class="inline-flex items-center gap-1 text-[11px] text-slate-500"><i data-lucide="sticky-note" class="w-3 h-3"></i>Ghi chú</span>`;
+    }
+
+    function renderDocs(docs) {
+      const container = document.getElementById('docs-container');
+      if (docs.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+              <i data-lucide="folder-search" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-base font-semibold text-slate-800">Không tìm thấy tài liệu phù hợp</h3>
+            <p class="text-sm text-slate-500 max-w-md mx-auto">Hãy thử đổi từ khóa, chọn lại bộ lọc hoặc bấm nút + Nhập dữ liệu để thêm mới.</p>
+            <div class="flex items-center justify-center gap-2 pt-2">
+              <button type="button" id="empty-reset-btn" class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-sm font-medium text-slate-700">Đặt lại bộ lọc</button>
+              <button type="button" id="empty-add-btn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-sm font-semibold text-white">+ Nhập dữ liệu</button>
+            </div>
+          </div>
+        `;
+        document.getElementById('empty-reset-btn').addEventListener('click', resetAllFilters);
+        document.getElementById('empty-add-btn').addEventListener('click', () => openDataHubModal('form', null));
+        return;
+      }
+
+      // Strictly read-only cards/rows: clicking opens view-only modal with NO edit/delete controls
+      if (state.viewMode === 'grid') {
+        container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          ${docs.map(doc => `
+            <article data-doc-id="${escapeHtml(doc.id)}" role="button" tabindex="0"
+              class="card-hover cursor-pointer bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between gap-3 text-left focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+              <div class="space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <div class="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${getTypeBadgeClass(doc.type)}">
+                      <i data-lucide="${getTypeIcon(doc.type)}" class="w-4 h-4"></i>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                      <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${getTypeBadgeClass(doc.type)}">${escapeHtml(doc.type)}</span>
+                      <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700">${escapeHtml(doc.period)}</span>
+                    </div>
+                  </div>
+                  ${doc.isSample ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-800 shrink-0">Mẫu</span>' : ''}
+                </div>
+
+                <div>
+                  <h3 class="font-semibold text-slate-900 leading-snug line-clamp-2">${escapeHtml(doc.title)}</h3>
+                  <div class="text-xs font-medium text-indigo-700 mt-1">${escapeHtml(doc.subject)}</div>
+                </div>
+
+                ${doc.description ? `<p class="text-xs text-slate-600 line-clamp-2">${escapeHtml(doc.description)}</p>` : ''}
+              </div>
+
+              <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                <div class="min-w-0 truncate flex flex-col">
+                  ${renderSourceTag(doc)}
+                  <span class="text-[11px] text-slate-400">Cập nhật: ${formatDate(doc.updatedAt)}</span>
+                </div>
+                <span class="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 shrink-0">
+                  Xem <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                </span>
+              </div>
+            </article>
+          `).join('')}
+        </div>`;
+      } else {
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100 overflow-hidden">
+          ${docs.map(doc => `
+            <article data-doc-id="${escapeHtml(doc.id)}" role="button" tabindex="0"
+              class="cursor-pointer p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/80 transition focus:outline-none focus:bg-indigo-50/40">
+              <div class="flex items-start gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${getTypeBadgeClass(doc.type)}">
+                  <i data-lucide="${getTypeIcon(doc.type)}" class="w-4 h-4"></i>
+                </div>
+                <div class="min-w-0 space-y-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h3 class="font-semibold text-sm text-slate-900">${escapeHtml(doc.title)}</h3>
+                    ${doc.isSample ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-800">Mẫu</span>' : ''}
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${getTypeBadgeClass(doc.type)}">${escapeHtml(doc.type)}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700">${escapeHtml(doc.period)}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-indigo-50 text-indigo-700">${escapeHtml(doc.subject)}</span>
+                    ${renderSourceTag(doc)}
+                    <span class="text-[11px] text-slate-400">• ${formatDate(doc.updatedAt)}</span>
+                  </div>
+                </div>
+              </div>
+
+              <span class="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 shrink-0 self-end sm:self-center">
+                Xem thông tin <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+              </span>
+            </article>
+          `).join('')}
+        </div>`;
+      }
+
+      container.querySelectorAll('[data-doc-id]').forEach(card => {
+        const id = card.getAttribute('data-doc-id');
+        card.addEventListener('click', () => openPreviewModal(id));
+        card.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openPreviewModal(id);
+          }
+        });
+      });
+    }
+
+    function resetAllFilters() {
+      state.filters.search = '';
+      state.filters.type = 'Tất cả';
+      state.filters.period = 'Tất cả';
+      state.filters.subject = 'Tất cả';
+      state.openDropdown = null;
+      document.getElementById('search-input').value = '';
+      renderAll();
+    }
+
+    function populateSelectOptions(selectId, items, selectedVal) {
+      const sel = document.getElementById(selectId);
+      sel.innerHTML = items.map(item => `<option value="${escapeHtml(item)}">${escapeHtml(item)}</option>`).join('');
+      if (selectedVal && items.includes(selectedVal)) {
+        sel.value = selectedVal;
+      }
+    }
+
+    function setSourceMode(mode) {
+      state.editingSourceMode = mode;
+      document.querySelectorAll('.source-mode-btn').forEach(btn => {
+        const active = btn.getAttribute('data-source-mode') === mode;
+        btn.className = `source-mode-btn px-3 py-2 rounded-xl border text-xs sm:text-sm font-medium transition ${
+          active
+            ? 'bg-indigo-50 border-indigo-500 text-indigo-700'
+            : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+        }`;
+      });
+      document.getElementById('source-file-panel').classList.toggle('hidden', mode !== 'file');
+      document.getElementById('source-link-panel').classList.toggle('hidden', mode !== 'link');
+      document.getElementById('source-note-panel').classList.toggle('hidden', mode !== 'note');
+    }
+
+    function setModalTab(tab) {
+      state.modalTab = tab;
+      const formTabBtn = document.getElementById('tab-mode-form');
+      const manageTabBtn = document.getElementById('tab-mode-manage');
+      const formPanel = document.getElementById('doc-form');
+      const managePanel = document.getElementById('doc-manage-panel');
+
+      if (tab === 'form') {
+        formTabBtn.className = 'px-4 py-2 rounded-t-xl text-sm font-semibold border border-b-0 bg-white border-slate-200 text-indigo-700 -mb-px';
+        manageTabBtn.className = 'px-4 py-2 rounded-t-xl text-sm font-semibold border border-transparent text-slate-500 hover:text-slate-800';
+        formPanel.classList.remove('hidden');
+        managePanel.classList.add('hidden');
+      } else {
+        manageTabBtn.className = 'px-4 py-2 rounded-t-xl text-sm font-semibold border border-b-0 bg-white border-slate-200 text-indigo-700 -mb-px';
+        formTabBtn.className = 'px-4 py-2 rounded-t-xl text-sm font-semibold border border-transparent text-slate-500 hover:text-slate-800';
+        formPanel.classList.add('hidden');
+        managePanel.classList.remove('hidden');
+        renderManageList();
+      }
+      refreshIcons();
+    }
+
+    function renderManageList() {
+      const q = normalizeText(document.getElementById('manage-search-input').value.trim());
+      const listEl = document.getElementById('manage-list');
+      const items = state.docs.filter(d => {
+        if (!q) return true;
+        return normalizeText([d.title, d.type, d.period, d.subject].join(' ')).includes(q);
+      });
+
+      if (items.length === 0) {
+        listEl.innerHTML = `<div class="p-6 text-center text-sm text-slate-500">Không có tài liệu nào phù hợp.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = items.map(doc => `
+        <div class="p-3.5 flex items-center justify-between gap-3 hover:bg-slate-50">
+          <div class="min-w-0">
+            <div class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(doc.title)}</div>
+            <div class="flex flex-wrap gap-1.5 mt-1">
+              <span class="px-1.5 py-0.5 rounded text-[11px] font-medium border ${getTypeBadgeClass(doc.type)}">${escapeHtml(doc.type)}</span>
+              <span class="px-1.5 py-0.5 rounded text-[11px] bg-slate-100 text-slate-600">${escapeHtml(doc.period)}</span>
+              <span class="px-1.5 py-0.5 rounded text-[11px] bg-indigo-50 text-indigo-700">${escapeHtml(doc.subject)}</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-manage-edit="${escapeHtml(doc.id)}"
+              class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-medium">
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Sửa
+            </button>
+            <button type="button" data-manage-delete="${escapeHtml(doc.id)}"
+              class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 text-xs font-medium">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Xóa
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      listEl.querySelectorAll('[data-manage-edit]').forEach(btn => {
+        btn.addEventListener('click', () => loadDocIntoForm(btn.getAttribute('data-manage-edit')));
+      });
+      listEl.querySelectorAll('[data-manage-delete]').forEach(btn => {
+        btn.addEventListener('click', () => requestDeleteDoc(btn.getAttribute('data-manage-delete')));
+      });
+      refreshIcons();
+    }
+
+    function loadDocIntoForm(docId) {
+      const form = document.getElementById('doc-form');
+      form.reset();
+      state.pendingFile = null;
+      const fileInfo = document.getElementById('current-file-info');
+      fileInfo.classList.add('hidden');
+      fileInfo.textContent = '';
+
+      const existing = docId ? state.docs.find(d => d.id === docId) : null;
+      const editingBanner = document.getElementById('editing-banner');
+
+      document.getElementById('doc-id').value = existing ? existing.id : '';
+      document.getElementById('doc-title').value = existing ? existing.title : '';
+      document.getElementById('doc-desc').value = existing ? existing.description : '';
+      document.getElementById('doc-url').value = existing ? existing.url : '';
+      document.getElementById('doc-content').value = existing ? existing.content : '';
+
+      populateSelectOptions('doc-type', state.config.types, existing ? existing.type : (state.filters.type !== 'Tất cả' ? state.filters.type : state.config.types[0]));
+      populateSelectOptions('doc-period', state.config.periods, existing ? existing.period : (state.filters.period !== 'Tất cả' ? state.filters.period : state.config.periods[0]));
+      populateSelectOptions('doc-subject', state.config.subjects, existing ? existing.subject : (state.filters.subject !== 'Tất cả' ? state.filters.subject : state.config.subjects[0]));
+
+      if (existing) {
+        editingBanner.classList.remove('hidden');
+        document.getElementById('editing-banner-title').textContent = existing.title;
+        document.getElementById('tab-mode-form-label').textContent = 'Đang sửa mục';
+        document.getElementById('doc-submit-btn').textContent = 'Lưu thay đổi';
+        setSourceMode(existing.sourceMode || 'note');
+        if (existing.fileName) {
+          fileInfo.textContent = `Tệp hiện tại: ${existing.fileName}`;
+          fileInfo.classList.remove('hidden');
+        }
+      } else {
+        editingBanner.classList.add('hidden');
+        document.getElementById('tab-mode-form-label').textContent = '+ Nhập mới';
+        document.getElementById('doc-submit-btn').textContent = 'Lưu tài liệu';
+        setSourceMode('file');
+      }
+
+      setModalTab('form');
+    }
+
+    function openDataHubModal(tab = 'form', docId = null) {
+      closeAllDropdowns();
+      document.getElementById('manage-search-input').value = '';
+      loadDocIntoForm(docId);
+      setModalTab(tab);
+      openModal('doc-modal');
+    }
+
+    function dataUrlToUint8Array(dataUrl) {
+      const parts = String(dataUrl || '').split(',');
+      if (parts.length < 2) return null;
+      const bstr = atob(parts[1]);
+      const n = bstr.length;
+      const u8 = new Uint8Array(n);
+      for (let i = 0; i < n; i++) u8[i] = bstr.charCodeAt(i);
+      return u8;
+    }
+
+    function dataUrlToText(dataUrl) {
+      const bytes = dataUrlToUint8Array(dataUrl);
+      if (!bytes) return '';
+      try {
+        return new TextDecoder('utf-8').decode(bytes);
+      } catch {
+        return new TextDecoder().decode(bytes);
+      }
+    }
+
+    function getFileExt(name) {
+      const m = String(name || '').toLowerCase().match(/\.([a-z0-9]+)$/);
+      return m ? m[1] : '';
+    }
+
+    function getEmbedInfoForUrl(rawUrl) {
+      const url = String(rawUrl || '').trim();
+      if (!url) return null;
+
+      // Google Drive file link: /file/d/ID/... or ?id=ID
+      let m = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (m) return { type: 'iframe', src: `https://drive.google.com/file/d/${m[1]}/preview`, label: 'Google Drive' };
+      m = url.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/);
+      if (m) return { type: 'iframe', src: `https://drive.google.com/file/d/${m[1]}/preview`, label: 'Google Drive' };
+
+      // Google Docs / Sheets / Slides
+      m = url.match(/docs\.google\.com\/document\/d\/([a-zA-Z0-9_-]+)/);
+      if (m) return { type: 'iframe', src: `https://docs.google.com/document/d/${m[1]}/preview`, label: 'Google Docs' };
+      m = url.match(/docs\.google\.com\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
+      if (m) return { type: 'iframe', src: `https://docs.google.com/spreadsheets/d/${m[1]}/preview`, label: 'Google Sheets' };
+      m = url.match(/docs\.google\.com\/presentation\/d\/([a-zA-Z0-9_-]+)/);
+      if (m) return { type: 'iframe', src: `https://docs.google.com/presentation/d/${m[1]}/embed`, label: 'Google Slides' };
+
+      // Direct image or PDF URL
+      const cleanPath = url.split('?')[0].split('#')[0].toLowerCase();
+      if (/\.(png|jpe?g|gif|webp|bmp|svg)$/.test(cleanPath)) return { type: 'image', src: url };
+      if (/\.pdf$/.test(cleanPath)) return { type: 'iframe', src: url, label: 'PDF' };
+
+      return null;
+    }
+
+    function renderSpreadsheetPreview(container, arrayBuffer) {
+      if (!window.XLSX) {
+        container.innerHTML = `<div class="p-4 text-sm text-amber-800 bg-amber-50 rounded-xl border border-amber-200">Không tải được bộ đọc bảng tính trực tuyến. Hãy kiểm tra kết nối mạng hoặc bấm Tải xuống để mở.</div>`;
+        return;
+      }
+      try {
+        const wb = window.XLSX.read(arrayBuffer, { type: 'array' });
+        const sheetNames = wb.SheetNames || [];
+        if (!sheetNames.length) {
+          container.innerHTML = `<div class="p-4 text-sm text-slate-500">Tệp bảng tính không có dữ liệu.</div>`;
+          return;
+        }
+        const tabsHtml = sheetNames.length > 1
+          ? `<div class="flex flex-wrap gap-1.5 mb-3">${sheetNames.map((n, i) => `
+              <button type="button" data-sheet-idx="${i}" class="sheet-tab-btn px-3 py-1 rounded-lg border text-xs font-semibold transition ${i === 0 ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">${escapeHtml(n)}</button>
+            `).join('')}</div>`
+          : '';
+        container.innerHTML = `${tabsHtml}<div class="sheet-preview overflow-auto max-h-[60vh] rounded-xl border border-slate-200 bg-white"></div>`;
+        const tableWrap = container.querySelector('.sheet-preview');
+
+        const showSheet = idx => {
+          const ws = wb.Sheets[sheetNames[idx]];
+          const rows = window.XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+          if (!rows.length) {
+            tableWrap.innerHTML = `<div class="p-4 text-sm text-slate-500">Trang tính này trống.</div>`;
+            return;
+          }
+          const maxCols = Math.max(...rows.map(r => r.length), 1);
+          const headRow = rows[0] || [];
+          const bodyRows = rows.slice(1);
+          let html = '<table><thead><tr>';
+          for (let c = 0; c < maxCols; c++) {
+            html += `<th>${escapeHtml(headRow[c] ?? '')}</th>`;
+          }
+          html += '</tr></thead><tbody>';
+          bodyRows.forEach(r => {
+            html += '<tr>';
+            for (let c = 0; c < maxCols; c++) {
+              html += `<td>${escapeHtml(r[c] ?? '')}</td>`;
+            }
+            html += '</tr>';
+          });
+          html += '</tbody></table>';
+          tableWrap.innerHTML = html;
+        };
+
+        showSheet(0);
+        container.querySelectorAll('.sheet-tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-sheet-idx'));
+            container.querySelectorAll('.sheet-tab-btn').forEach((b, bi) => {
+              b.className = `sheet-tab-btn px-3 py-1 rounded-lg border text-xs font-semibold transition ${bi === idx ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}`;
+            });
+            showSheet(idx);
+          });
+        });
+      } catch {
+        container.innerHTML = `<div class="p-4 text-sm text-rose-700 bg-rose-50 rounded-xl border border-rose-200">Không thể hiển thị trực tiếp tệp bảng tính này.</div>`;
+      }
+    }
+
+    function openPreviewModal(docId) {
+      const doc = state.docs.find(d => d.id === docId);
+      if (!doc) return;
+      closeAllDropdowns();
+      revokePreviewBlobUrl();
+
+      document.getElementById('preview-title').textContent = doc.title;
+      document.getElementById('preview-meta').textContent = `Môn: ${doc.subject} • Giai đoạn: ${doc.period} • Cập nhật: ${formatDate(doc.updatedAt)}${doc.isSample ? ' • Mục mẫu' : ''}`;
+      document.getElementById('preview-badges').innerHTML = `
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ${getTypeBadgeClass(doc.type)}">${escapeHtml(doc.type)}</span>
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">${escapeHtml(doc.period)}</span>
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700">${escapeHtml(doc.subject)}</span>
+      `;
+
+      const body = document.getElementById('preview-body');
+      const primary = document.getElementById('preview-primary-action');
+      body.innerHTML = '';
+      primary.innerHTML = '';
+
+      if (doc.description) {
+        const descEl = document.createElement('div');
+        descEl.className = 'rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-slate-700';
+        descEl.innerHTML = `<div class="text-xs font-semibold text-slate-500 uppercase mb-1">Mô tả</div><p>${escapeHtml(doc.description)}</p>`;
+        body.appendChild(descEl);
+      }
+
+      if (doc.sourceMode === 'note') {
+        const noteEl = document.createElement('div');
+        noteEl.className = 'rounded-xl border border-slate-200 p-4 bg-white whitespace-pre-wrap leading-relaxed font-sans text-slate-800';
+        noteEl.textContent = doc.content || 'Chưa có nội dung ghi chú.';
+        body.appendChild(noteEl);
+      } else if (doc.sourceMode === 'link') {
+        const embed = getEmbedInfoForUrl(doc.url);
+        if (embed && embed.type === 'iframe') {
+          const wrap = document.createElement('div');
+          wrap.className = 'space-y-2';
+          wrap.innerHTML = `
+            <div class="rounded-xl border border-slate-200 overflow-hidden bg-slate-100 h-[62vh] min-h-[360px]">
+              <iframe src="${escapeHtml(embed.src)}" class="w-full h-full border-0" allow="autoplay" title="${escapeHtml(doc.title)}"></iframe>
+            </div>
+            <p class="text-[11px] text-slate-400">Đang hiển thị trực tiếp từ ${escapeHtml(embed.label)}. Nếu tệp bị hạn chế quyền xem, hãy bấm "Mở đường dẫn".</p>
+          `;
+          body.appendChild(wrap);
+        } else if (embed && embed.type === 'image') {
+          const imgWrap = document.createElement('div');
+          imgWrap.className = 'rounded-xl border border-slate-200 p-2 bg-slate-50 text-center';
+          imgWrap.innerHTML = `<img src="${escapeHtml(embed.src)}" alt="${escapeHtml(doc.title)}" class="max-h-[65vh] mx-auto rounded-lg max-w-full h-auto" />`;
+          body.appendChild(imgWrap);
+        } else {
+          const linkBox = document.createElement('div');
+          linkBox.className = 'rounded-xl border border-slate-200 p-4 bg-white space-y-2';
+          linkBox.innerHTML = `
+            <div class="text-xs font-semibold text-slate-500 uppercase">Đường dẫn tài liệu</div>
+            <a href="${escapeHtml(doc.url)}" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:underline break-all font-medium">${escapeHtml(doc.url)}</a>
+          `;
+          body.appendChild(linkBox);
+        }
+
+        if (doc.url) {
+          primary.innerHTML = `<a href="${escapeHtml(doc.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold"><i data-lucide="external-link" class="w-3.5 h-3.5"></i> Mở trong tab mới</a>`;
+        }
+      } else if (doc.sourceMode === 'file') {
+        const ext = getFileExt(doc.fileName);
+        const mime = String(doc.fileType || '').toLowerCase();
+        const viewerWrap = document.createElement('div');
+        body.appendChild(viewerWrap);
+
+        if (!doc.fileData) {
+          viewerWrap.innerHTML = `<div class="rounded-xl border border-slate-200 p-4 bg-slate-50 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-indigo-600 shrink-0">
+              <i data-lucide="file" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="font-medium text-slate-900 truncate">${escapeHtml(doc.fileName || 'Chưa đính kèm tệp')}</div>
+              <div class="text-xs text-slate-500">Tệp lớn hơn 2MB nên trình duyệt chỉ lưu tên tệp. Để cả lớp xem trực tiếp không cần tải về, hãy tải file lên Google Drive rồi gắn link vào mục Đường dẫn.</div>
+            </div>
+          </div>`;
+        } else if (mime.startsWith('image/') || ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp'].includes(ext)) {
+          viewerWrap.className = 'rounded-xl border border-slate-200 p-2 bg-slate-50 text-center';
+          viewerWrap.innerHTML = `<img src="${doc.fileData}" alt="${escapeHtml(doc.title)}" class="max-h-[65vh] mx-auto rounded-lg max-w-full h-auto" />`;
+        } else if (mime === 'application/pdf' || ext === 'pdf') {
+          const bytes = dataUrlToUint8Array(doc.fileData);
+          if (bytes) {
+            const blob = new Blob([bytes], { type: 'application/pdf' });
+            activePreviewBlobUrl = URL.createObjectURL(blob);
+            viewerWrap.innerHTML = `<div class="rounded-xl border border-slate-200 overflow-hidden bg-slate-100 h-[65vh] min-h-[380px]">
+              <iframe src="${activePreviewBlobUrl}" class="w-full h-full border-0" title="${escapeHtml(doc.title)}"></iframe>
+            </div>`;
+          }
+        } else if (ext === 'docx' || mime === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
+          viewerWrap.className = 'rounded-xl border border-slate-200 p-5 bg-white max-h-[65vh] overflow-y-auto docx-preview';
+          viewerWrap.innerHTML = '<div class="text-sm text-slate-500">Đang mở nội dung file Word...</div>';
+          const bytes = dataUrlToUint8Array(doc.fileData);
+          if (bytes && window.mammoth) {
+            window.mammoth.convertToHtml({ arrayBuffer: bytes.buffer })
+              .then(res => {
+                viewerWrap.innerHTML = res.value || '<p class="text-slate-500">Tệp Word không có nội dung văn bản.</p>';
+              })
+              .catch(() => {
+                viewerWrap.innerHTML = '<p class="text-rose-600 text-sm">Không thể đọc trực tiếp tệp Word này. Bạn có thể mở bản tải về để xem đầy đủ.</p>';
+              });
+          } else {
+            viewerWrap.innerHTML = '<p class="text-amber-700 text-sm">Chưa tải được bộ đọc file Word trực tuyến. Hãy kiểm tra kết nối mạng.</p>';
+          }
+        } else if (['xlsx', 'xls', 'csv'].includes(ext) || mime.includes('spreadsheetml') || mime === 'text/csv') {
+          const bytes = dataUrlToUint8Array(doc.fileData);
+          if (bytes) {
+            renderSpreadsheetPreview(viewerWrap, bytes.buffer);
+          }
+        } else if (mime.startsWith('text/') || ['txt', 'md', 'json', 'log', 'xml', 'js', 'py', 'css', 'html'].includes(ext)) {
+          const text = dataUrlToText(doc.fileData);
+          viewerWrap.className = 'rounded-xl border border-slate-200 p-4 bg-white max-h-[65vh] overflow-auto';
+          viewerWrap.innerHTML = `<pre class="whitespace-pre-wrap break-words text-xs sm:text-sm font-mono text-slate-800 leading-relaxed">${escapeHtml(text)}</pre>`;
+        } else if (mime.startsWith('audio/') || ['mp3', 'wav', 'ogg', 'm4a'].includes(ext)) {
+          viewerWrap.className = 'rounded-xl border border-slate-200 p-5 bg-slate-50 flex flex-col items-center gap-3';
+          viewerWrap.innerHTML = `<div class="text-sm font-medium text-slate-700">${escapeHtml(doc.fileName)}</div><audio controls src="${doc.fileData}" class="w-full max-w-md"></audio>`;
+        } else if (mime.startsWith('video/') || ['mp4', 'webm', 'mov'].includes(ext)) {
+          viewerWrap.className = 'rounded-xl border border-slate-200 p-2 bg-black text-center';
+          viewerWrap.innerHTML = `<video controls src="${doc.fileData}" class="max-h-[62vh] mx-auto rounded-lg max-w-full"></video>`;
+        } else {
+          viewerWrap.innerHTML = `<div class="rounded-xl border border-slate-200 p-4 bg-slate-50 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-indigo-600 shrink-0">
+              <i data-lucide="file" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="font-medium text-slate-900 truncate">${escapeHtml(doc.fileName || 'Tệp đính kèm')}</div>
+              <div class="text-xs text-slate-500">Định dạng <code>.${escapeHtml(ext || 'file')}</code> chưa hỗ trợ xem trực tiếp trong trình duyệt (ví dụ .doc cũ hoặc .pptx). Gợi ý: lưu thành PDF hoặc tải lên Google Drive rồi gắn link để xem trực tiếp.</div>
+            </div>
+          </div>`;
+        }
+
+        if (doc.fileData) {
+          primary.innerHTML = `<a href="${doc.fileData}" download="${escapeHtml(doc.fileName || 'tai-lieu')}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-medium"><i data-lucide="download" class="w-3.5 h-3.5"></i> Tải bản gốc</a>`;
+        }
+      }
+
+      openModal('preview-modal');
+    }
+
+    function openConfirm(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      state.confirmCallback = onConfirm;
+      openModal('confirm-modal');
+    }
+
+    function requestDeleteDoc(id) {
+      const doc = state.docs.find(d => d.id === id);
+      if (!doc) return;
+      openConfirm(
+        'Xóa tài liệu này?',
+        `Bạn có chắc muốn xóa "${doc.title}" khỏi kho tài liệu không?`,
+        () => {
+          state.docs = state.docs.filter(d => d.id !== id);
+          if (document.getElementById('doc-id').value === id) {
+            loadDocIntoForm(null);
+            setModalTab('manage');
+          }
+          safeSaveState();
+          renderManageList();
+          renderAll();
+          showToast('Đã xóa tài liệu.');
+        }
+      );
+    }
+
+    function renderSettingsLists() {
+      document.getElementById('setting-title').value = state.config.title;
+
+      const renderChips = (elId, key) => {
+        const el = document.getElementById(elId);
+        el.innerHTML = state.config[key].map((item, idx) => `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-800 text-xs font-medium border border-slate-200">
+            ${escapeHtml(item)}
+            ${state.config[key].length > 1 ? `<button type="button" data-remove-key="${key}" data-remove-idx="${idx}" class="text-slate-400 hover:text-rose-600" title="Xóa mục">&times;</button>` : ''}
+          </span>
+        `).join('');
+      };
+
+      renderChips('setting-types-list', 'types');
+      renderChips('setting-periods-list', 'periods');
+      renderChips('setting-subjects-list', 'subjects');
+
+      document.querySelectorAll('[data-remove-key]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-remove-key');
+          const idx = Number(btn.getAttribute('data-remove-idx'));
+          const removed = state.config[key][idx];
+          state.config[key].splice(idx, 1);
+          if (key === 'types' && state.filters.type === removed) state.filters.type = 'Tất cả';
+          if (key === 'periods' && state.filters.period === removed) state.filters.period = 'Tất cả';
+          if (key === 'subjects' && state.filters.subject === removed) state.filters.subject = 'Tất cả';
+          safeSaveState();
+          renderSettingsLists();
+          renderAll();
+        });
+      });
+    }
+
+    function addConfigItem(inputId, key) {
+      const input = document.getElementById(inputId);
+      const val = input.value.trim();
+      if (!val) return;
+      if (state.config[key].some(x => normalizeText(x) === normalizeText(val))) {
+        showToast('Mục này đã tồn tại rồi.', 'info');
+        return;
+      }
+      state.config[key].push(val);
+      input.value = '';
+      safeSaveState();
+      renderSettingsLists();
+      renderAll();
+      showToast(`Đã thêm "${val}".`);
+    }
+
+    function exportBackupJson() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        config: state.config,
+        docs: state.docs
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kho-tai-lieu-11a2-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Đã tải file sao lưu (.json).');
+    }
+
+    function initEvents() {
+      // Search
+      const searchInput = document.getElementById('search-input');
+      searchInput.addEventListener('input', e => {
+        state.filters.search = e.target.value;
+        renderAll();
+      });
+
+      document.getElementById('btn-clear-search').addEventListener('click', () => {
+        state.filters.search = '';
+        searchInput.value = '';
+        searchInput.focus();
+        renderAll();
+      });
+
+      // Dropdown triggers
+      ['type', 'period', 'subject'].forEach(key => {
+        document.getElementById(`dropdown-btn-${key}`).addEventListener('click', e => {
+          e.stopPropagation();
+          setOpenDropdown(key);
+        });
+      });
+
+      document.addEventListener('click', e => {
+        if (!e.target.closest('.filter-dropdown-wrapper')) {
+          closeAllDropdowns();
+        }
+      });
+
+      // Keyboard shortcuts
+      document.addEventListener('keydown', e => {
+        if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA' && document.activeElement.tagName !== 'SELECT') {
+          e.preventDefault();
+          searchInput.focus();
+        }
+        if (e.key === 'Escape') {
+          closeAllDropdowns();
+          ['doc-modal', 'preview-modal', 'confirm-modal', 'settings-modal', 'backup-modal'].forEach(closeModal);
+        }
+      });
+
+      // Reset filters
+      document.getElementById('btn-reset-filters').addEventListener('click', resetAllFilters);
+
+      // Sort & view mode
+      document.getElementById('sort-select').addEventListener('change', e => {
+        state.sort = e.target.value;
+        renderAll();
+      });
+      document.getElementById('btn-view-grid').addEventListener('click', () => {
+        state.viewMode = 'grid';
+        renderAll();
+      });
+      document.getElementById('btn-view-list').addEventListener('click', () => {
+        state.viewMode = 'list';
+        renderAll();
+      });
+
+      // Clear samples
+      document.getElementById('btn-clear-samples').addEventListener('click', () => {
+        openConfirm(
+          'Xóa toàn bộ mục mẫu?',
+          'Chỉ các mục gắn nhãn "Mẫu" sẽ bị xóa. Tài liệu bạn tự thêm vẫn được giữ nguyên.',
+          () => {
+            state.docs = state.docs.filter(d => !d.isSample);
+            safeSaveState();
+            renderAll();
+            showToast('Đã xóa toàn bộ mục mẫu.');
+          }
+        );
+      });
+
+      // Header buttons
+      document.getElementById('btn-add').addEventListener('click', () => openDataHubModal('form', null));
+      document.getElementById('btn-settings').addEventListener('click', () => {
+        closeAllDropdowns();
+        renderSettingsLists();
+        openModal('settings-modal');
+      });
+      document.getElementById('btn-backup').addEventListener('click', () => {
+        closeAllDropdowns();
+        openModal('backup-modal');
+      });
+
+      // + Modal internal tabs
+      document.getElementById('tab-mode-form').addEventListener('click', () => setModalTab('form'));
+      document.getElementById('tab-mode-manage').addEventListener('click', () => setModalTab('manage'));
+      document.getElementById('btn-cancel-edit').addEventListener('click', () => loadDocIntoForm(null));
+      document.getElementById('manage-search-input').addEventListener('input', renderManageList);
+
+      // Close modals
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
+      });
+
+      ['doc-modal', 'preview-modal', 'confirm-modal', 'settings-modal', 'backup-modal'].forEach(id => {
+        const overlay = document.getElementById(id);
+        overlay.addEventListener('click', e => {
+          if (e.target === overlay) closeModal(id);
+        });
+      });
+
+      // Confirm modal OK
+      document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+        const cb = state.confirmCallback;
+        state.confirmCallback = null;
+        closeModal('confirm-modal');
+        if (typeof cb === 'function') cb();
+      });
+
+      // Source mode buttons
+      document.querySelectorAll('.source-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => setSourceMode(btn.getAttribute('data-source-mode')));
+      });
+
+      // File upload handler
+      document.getElementById('doc-file-input').addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        const info = document.getElementById('current-file-info');
+        if (!file) {
+          state.pendingFile = null;
+          return;
+        }
+        const titleInput = document.getElementById('doc-title');
+        if (!titleInput.value.trim()) {
+          titleInput.value = file.name.replace(/\.[^/.]+$/, '');
+        }
+        if (file.size <= MAX_EMBED_SIZE) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            state.pendingFile = { name: file.name, type: file.type, data: reader.result, size: file.size };
+            info.textContent = `Đã chọn: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+            info.classList.remove('hidden');
+          };
+          reader.readAsDataURL(file);
+        } else {
+          state.pendingFile = { name: file.name, type: file.type, data: '', size: file.size };
+          info.textContent = `Đã chọn: ${file.name} (lớn hơn 2MB - chỉ lưu tên tệp).`;
+          info.classList.remove('hidden');
+          showToast('Tệp lớn hơn 2MB: chỉ lưu tên tệp. Khuyên dùng đường dẫn Google Drive.', 'info');
+        }
+      });
+
+      // Submit Add/Edit Form
+      document.getElementById('doc-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const id = document.getElementById('doc-id').value;
+        const title = document.getElementById('doc-title').value.trim();
+        if (!title) return;
+
+        const existing = id ? state.docs.find(d => d.id === id) : null;
+        const docData = {
+          id: existing ? existing.id : `doc-${Date.now()}`,
+          title,
+          type: document.getElementById('doc-type').value,
+          period: document.getElementById('doc-period').value,
+          subject: document.getElementById('doc-subject').value,
+          sourceMode: state.editingSourceMode,
+          description: document.getElementById('doc-desc').value.trim(),
+          url: state.editingSourceMode === 'link' ? document.getElementById('doc-url').value.trim() : '',
+          content: state.editingSourceMode === 'note' ? document.getElementById('doc-content').value.trim() : '',
+          fileName: state.pendingFile ? state.pendingFile.name : (existing ? existing.fileName : ''),
+          fileType: state.pendingFile ? state.pendingFile.type : (existing ? existing.fileType : ''),
+          fileData: state.pendingFile ? state.pendingFile.data : (existing ? existing.fileData : ''),
+          isSample: false,
+          updatedAt: new Date().toISOString()
+        };
+
+        if (existing) {
+          const idx = state.docs.findIndex(d => d.id === id);
+          state.docs[idx] = docData;
+          showToast('Đã cập nhật tài liệu.');
+        } else {
+          state.docs.unshift(docData);
+          showToast('Đã thêm tài liệu mới.');
+        }
+
+        safeSaveState();
+        loadDocIntoForm(null);
+        closeModal('doc-modal');
+        renderAll();
+      });
+
+      // Settings modal actions
+      document.getElementById('btn-add-type').addEventListener('click', () => addConfigItem('add-type-input', 'types'));
+      document.getElementById('btn-add-period').addEventListener('click', () => addConfigItem('add-period-input', 'periods'));
+      document.getElementById('btn-add-subject').addEventListener('click', () => addConfigItem('add-subject-input', 'subjects'));
+
+      document.getElementById('btn-save-settings').addEventListener('click', () => {
+        const newTitle = document.getElementById('setting-title').value.trim();
+        if (newTitle) state.config.title = newTitle;
+        safeSaveState();
+        closeModal('settings-modal');
+        renderAll();
+        showToast('Đã lưu tùy chỉnh.');
+      });
+
+      document.getElementById('btn-restore-defaults').addEventListener('click', () => {
+        openConfirm(
+          'Khôi phục danh mục mặc định?',
+          'Các loại tài liệu, giai đoạn và 10 môn học sẽ quay về mặc định ban đầu của lớp 11A2. Tài liệu đã lưu không bị xóa.',
+          () => {
+            state.config = structuredClone(DEFAULT_CONFIG);
+            resetAllFilters();
+            safeSaveState();
+            renderSettingsLists();
+            showToast('Đã khôi phục danh mục mặc định.');
+          }
+        );
+      });
+
+      // Backup actions
+      document.getElementById('btn-export-json').addEventListener('click', exportBackupJson);
+      document.getElementById('import-json-input').addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!parsed || !Array.isArray(parsed.docs)) {
+              showToast('File sao lưu không hợp lệ.', 'error');
+              return;
+            }
+            const migrated = migrateConfigAndDocs(parsed.config || DEFAULT_CONFIG, parsed.docs);
+            state.config = migrated.config;
+            const existingIds = new Set(state.docs.map(d => d.id));
+            let added = 0;
+            migrated.docs.forEach(d => {
+              if (!existingIds.has(d.id)) {
+                state.docs.push(d);
+                added++;
+              }
+            });
+            safeSaveState();
+            closeModal('backup-modal');
+            renderAll();
+            showToast(`Đã nhập thành công ${added} tài liệu từ file sao lưu.`);
+          } catch {
+            showToast('Không thể đọc file JSON này.', 'error');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    safeLoadState();
+    initEvents();
+    renderAll();
+  </script>
+</body>
+</html>
